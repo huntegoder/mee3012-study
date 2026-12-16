@@ -39,7 +39,7 @@ function papers(){return `<div class="papers">${[24,23].map(y=>{
  let xs=forYear(y),count=xs.filter(x=>state.done.includes(x.id)).length;
  return link('paper/'+y,`<div class="thumbbox">${thumb(y)}</div><div class="papertext"><h3>December 20${y}</h3><div class="meta">${glyph('clock',16)} 2 hours <i></i> 5 questions <i></i> 100 marks</div><div class="stat">${progress(count,xs.length)}<small>${count}/${xs.length} reviewed</small></div></div>`,'paper card y'+y)
 }).join('')}</div>`}
-function unitGrid(){return `<div class="line section"><h2>Unit summaries</h2><div class="seg">${['grid','list'].map(v=>`<button class="icon" data-act="layout" data-val="${v}" aria-label="${v} view" aria-pressed="${state.view===v}">${glyph(v,18)}</button>`).join('')}</div></div><div class="grid ${state.view}">${units.slice(1).map(([name,desc,,,icon],i)=>link('unit/'+(i+1),`<span class="badge b${i}">${glyph(icon,24)}</span><div><div class="label">Unit 0${i+1}</div><h3>${name}</h3></div><p>${desc}</p>`,'card unit')).join('')}</div>`}
+function unitGrid(){return `<div class="line section"><h2>Unit chapters</h2><div class="seg">${['grid','list'].map(v=>`<button class="icon" data-act="layout" data-val="${v}" aria-label="${v} view" aria-pressed="${state.view===v}">${glyph(v,18)}</button>`).join('')}</div></div><div class="grid ${state.view}">${units.slice(1).map(([name,desc,,,icon],i)=>link('unit/'+(i+1),`<span class="badge b${i}">${glyph(icon,24)}</span><div><div class="label">Unit 0${i+1} · ${chapters[i+1]?chapters[i+1].length+' sections':'Summary'}</div><h3>${name}</h3></div><p>${desc}</p>`,'card unit')).join('')}</div>`}
 const papersHead=()=>`<div class="line section"><h2>Past papers</h2>${link('compare',glyph('compare',17)+'Compare topics','textlink')}</div>`;
 function home(){return `<section class="hero"><div class="art"></div><div class="copy"><div class="course"><b>MEE3012</b> Semester 1</div><h1>Manufacturing Processes</h1><div class="facts"><span>${glyph('book')}9 units</span><span>${glyph('paper')}2 past papers</span><span>${glyph('check')}47 worked answers</span></div><div class="row">${link(state.last||'paper/24',glyph('book')+(state.last?'Resume studying':'Start studying'),'btn mint')}${action('quiz',glyph('bolt')+'Quick quiz','glass','mixed')}</div></div></section>${papersHead()}${papers()}${unitGrid()}`}
 const partLink=(x,label=ref(x))=>link('paper/'+x.year+'/'+x.q+'/'+x.id,label,'textlink');
@@ -73,24 +73,25 @@ function savedView(){return intro('Bookmarks','Saved in this browser. Use the bo
 function render(){
  const [route='home',a,b,c]=location.hash.slice(1).split('/'), area=({paper:'papers',compare:'papers',unit:'units',quiz:'practice'})[route]||route||'home';
  document.querySelector('nav').innerHTML=[['home','Overview'],['papers','Past papers'],['units','Units'],['formulas','Formulas'],['practice','Practice']].map(([v,n])=>link(v,n,v===area?'active':'')).join('');
- const views={home,papers:()=>intro('Past papers','Both exams require Question 1 and three of the remaining four questions. Each is worth 25 marks.')+papers()+papersHead().replace('<h2>Past papers</h2>','<h2>Exam strategy</h2>')+'<div class="panel"><h3>Start with the 12 process choices</h3><p>These account for 12 marks in Q1 on both papers. Then try the five recurring calculations and redraw the Charpy and Izod diagrams from memory.</p>'+action('quiz','Practise Q1(d)','primary','products')+'</div>',units:unitGrid,unit:()=>unitPage(a),paper:()=>paperPage(a,b,c),practice:practiceView,quiz:quizView,formulas:()=>formulaPage(a),compare,saved:savedView};
+ const views={home,papers:()=>intro('Past papers','Both exams require Question 1 and three of the remaining four questions. Each is worth 25 marks.')+papers()+papersHead().replace('<h2>Past papers</h2>','<h2>Exam strategy</h2>')+'<div class="panel"><h3>Start with the 12 process choices</h3><p>These account for 12 marks in Q1 on both papers. Then try the five recurring calculations and redraw the Charpy and Izod diagrams from memory.</p>'+action('quiz','Practise Q1(d)','primary','products')+'</div>',units:unitGrid,unit:()=>chapters[a]?chapterPage(a,b):unitPage(a),paper:()=>paperPage(a,b,c),practice:practiceView,quiz:quizView,formulas:()=>formulaPage(a),compare,saved:savedView};
  const valid=Object.hasOwn(views,route)&&['unit','paper'].every(r=>route!==r||(r==='unit'?/^[1-9]$/.test(a):/^(23|24)$/.test(a)&&(!b||/^[1-5]$/.test(b))));
  main.innerHTML=valid?views[route]():home();
- const focus=route==='paper'&&c?$('p'+c):route==='formulas'&&a?$('f'+a):null;
+ const focus=route==='unit'&&b?$('sec'+b):route==='paper'&&c?$('p'+c):route==='formulas'&&a?$('f'+a):null;
  if(focus)focus.scrollIntoView({block:'start'});else scrollTo(0,0)
 }
 const dialog=document.querySelector('dialog');
 function search(){
  const clean=t=>t.replace(/<[^>]+>/g,' ').toLowerCase().replace(/molding/g,'moulding'), query=clean($('find').value.trim()).split(/\s+/),test=t=>query.every(word=>clean(t).includes(word));
- $('results').innerHTML=units.slice(1).map((u,i)=>test('unit '+(i+1)+' '+u.join(' '))?link('unit/'+(i+1),'Unit '+(i+1)+' · '+u[0],'result'):'' ).join('')+formulas.slice(1).map((x,i)=>test(x.slice(0,3).join(' '))?link('formulas/'+(i+1),'Formula · '+x[0],'result'):'').join('')+all.filter(x=>test([ref(x),x.title,x.prompt,x.answer].join(' '))).map(x=>link('paper/'+x.year+'/'+x.q+'/'+x.id,ref(x)+' · '+x.title,'result')).join('')||'<p>No matches. Try “weld”, “gear” or “fatigue”.</p>'
+ $('results').innerHTML=units.slice(1).map((u,i)=>test('unit '+(i+1)+' '+u.join(' '))?link('unit/'+(i+1),'Unit '+(i+1)+' · '+u[0],'result'):'' ).join('')+formulas.slice(1).map((x,i)=>test(x.slice(0,3).join(' '))?link('formulas/'+(i+1),'Formula · '+x[0],'result'):'').join('')+all.filter(x=>test([ref(x),x.title,x.prompt,x.answer].join(' '))).map(x=>link('paper/'+x.year+'/'+x.q+'/'+x.id,ref(x)+' · '+x.title,'result')).join('')+($('find').value.trim()?chapterResults(test):'')||'<p>No matches. Try “weld”, “gear” or “fatigue”.</p>'
 }
-function openSearch(){dialog.showModal();$('find').value='';search();$('find').focus()}
+function openSearch(){if($('figureViewer').open)$('figureViewer').close();dialog.showModal();$('find').value='';search();$('find').focus()}
 $('find').oninput=search;$('close').onclick=()=>dialog.close();
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}});
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(a){if(dialog.open)dialog.close();if(a.hash&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey){e.preventDefault();render()}return}
  const btn=e.target.closest('[data-act]');if(!btn)return;
  let {act,val}=btn.dataset;
+ if(act==='expand')showLectureFigure(btn);
  if(act==='search')openSearch();
  if(act==='layout'){state.view=val;save();document.querySelector('.grid').className='grid '+val;document.querySelectorAll('[data-act=layout]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.val===val))}
  if(act==='done'||act==='saved'){
@@ -111,5 +112,8 @@ main.addEventListener('toggle',()=>{const b=main.querySelector('[data-act=reveal
 main.addEventListener('input',e=>{if(e.target.form)updateForm(e.target.form)});
 main.addEventListener('reset',e=>setTimeout(()=>updateForm(e.target),0));
 main.addEventListener('submit',e=>e.preventDefault());
-window.addEventListener('hashchange',render);
+$('zoomToggle').onclick=$('largeImage').onclick=()=>setMagnification(!$('largeImage').classList.contains('magnified'));
+$('closeFigure').onclick=()=>$('figureViewer').close();
+$('figureViewer').onclick=e=>{if(e.target===$('figureViewer'))$('figureViewer').close()};
+window.addEventListener('hashchange',()=>{if($('figureViewer').open)$('figureViewer').close();render()});
 render();

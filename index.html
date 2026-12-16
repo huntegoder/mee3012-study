@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StudyForge · Manufacturing Processes</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=chapters1">
 <meta name="theme-color" content="#102842">
 <link rel="icon" href="mark.svg">
 </head><body>
@@ -13,5 +13,11 @@
 <main class="wrap" id="main"></main>
 <footer class="wrap">MEE3012 &nbsp; · &nbsp; Semester 1 <span>Independent study guide &nbsp; · &nbsp; Progress saved in this browser</span></footer>
 <dialog aria-label="Search study guide"><div class="line"><input id="find" type="search" placeholder="Search units, questions and formulas…" aria-label="Search study guide"><button id="close" aria-label="Close search">×</button></div><div id="results"></div></dialog>
-<script src="content.js"></script><script src="practice.js"></script><script src="app.js"></script>
+<dialog id="figureViewer" aria-label="Lecture figure">
+ <div class="line"><button class="outline" id="zoomToggle" aria-pressed="false">Zoom in</button>
+ <a class="textlink" href="#" id="fullImage" target="_blank" rel="noopener">Open image ↗</a>
+ <button class="icon" id="closeFigure" aria-label="Close figure" autofocus>×</button></div>
+ <div id="zoomStage"><img id="largeImage" alt=""></div><p id="figureCaption"></p>
+</dialog>
+<script src="content.js"></script><script src="practice.js"></script><script src="chapters.js"></script><script src="reader.js"></script><script src="app.js?v=chapters1"></script>
 </body></html>
